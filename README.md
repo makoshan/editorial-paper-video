@@ -1,6 +1,6 @@
 # editorial-paper-video
 
-一套把「AI 做专业视频」变成**可复现软件发布**的 Agent Skill 与工程脚本集（v1.6.6）。
+一套把「AI 做专业视频」变成**可复现软件发布**的 Agent Skill 与工程脚本集（v1.7.0，融合 **Code2Video** 三智能体代码教学闭环与 **CodeVideoModel** 代码代理驱动 MiniMax-H3 范式）。
 
 [![Watch 75s 1080p Intro Video (v1.6.6 Release)](assets/hero-6frames.jpg)](https://github.com/makoshan/editorial-paper-video/releases/tag/v1.6.6)
 > **点击上图观看 75 秒 1080p 官方介绍视频（[Release v1.6.6](https://github.com/makoshan/editorial-paper-video/releases/tag/v1.6.6)）** — 由本 Skill 自身的 `cinema_master.py`（`-14.0 LUFS / BT.709`）与 `film_gate.py`（快动帧 `13.7%` / 空屏 `0.000s`）全绿产出。
@@ -83,6 +83,16 @@ flowchart LR
 | **关键帧 / 首帧静态图** | **先锁画面再拍视频**：决定成片长什么样，绝不拿视频 API 盲抽首帧 | ① 论文/硬件用 PyMuPDF 去字真图；② **Codex `image_gen`（`codex exec -i`）** 擅长多参考图锁角色定妆照与构图；③ **Nano Banana（Gemini 生图）** 擅长复古铜版插画与高审美主视觉 | 按题材任选，锁定首帧后再喂 I2V（注意：Seedream 是生图，Seedance 才是视频） |
 | **`ComfyUI` + `16mm H3`** | **无头 GPU 推理微服务**：把锁定首帧拍活成 4–5 秒无字 16mm 复古底片 + 24s 配乐 | 全程云端 API 反复抽卡非常烧钱；先本地 H3 零费用无限改版，只调 5 个 HTTP 接口（含 `/free` 释显存），文字全交代码层 | 定稿高光镜头需要拔高上限，或无本地 GPU 时，无缝切 **Seedance（火山引擎/抖音 API）** |
 | **`cinema_master` + `film_gate`** | **音画母带与质量闸门**：`-14 LUFS` 静态闪避、单遍锁 `BT.709`、拦截空屏与 PPT 感 | 避开动态 `loudnorm` 压扁人声 ~5 dB、PNG 叠字偏色、西文字体中文豆腐块等高频翻车 | 纯 Python + FFmpeg 零绑定，任何视频项目都能直接单独拿去跑体检 |
+
+## Code-as-Video 演进（v1.7.0 融合 Code2Video + CodeVideoModel + 自建零版权底片库）
+
+![Four original zero-text Harvard-style bioelectric stock videos generated on local MiniMax H3](assets/original-h3-stock-2x2.jpg)
+> 本地 DGX Spark MiniMax H3 实测产出的四类原创无字科教底片（`t=2.5s` 实帧）：桌面水彩剪纸离子通道、水彩剪纸前臂肌电手环脉冲、黑白钢笔神经元跳跃传导、扁平手绘水粉离子扩散。
+
+吸收 [showlab/Code2Video](https://github.com/showlab/Code2Video)（ICML 2026）与 [code-video-model/CodeVideoModel](https://github.com/code-video-model/CodeVideoModel) 的核心范式，将「代码做视频」沉淀为三条可执行规则（详见 `SKILL.md` 第 12 节）：
+1. **三智能体代码闭环（`Planner → Coder → Critic`）**：公式、电路与交互原理全部交由 Manim / HTML Canvas / SVG / Three.js 代码生成，并由视觉 Critic 按 Structure / Style / Quality 三维度抽帧反馈自动修代码。
+2. **代码几何代理 + 参考图定妆 → `MiniMax-H3` 物理升维**：用 Three.js / HTML 导出 100% 精确控运镜的代理视频，抽首帧经生图锁死风格与零文字构图，最后交本地 `MiniMax-H3` 拍活电影级材质动态。
+3. **四类自建零版权混合媒材素材库**：按题材混剪「桌面水彩剪纸定格」「黑白高反差钢笔漫画」「扁平手绘水粉动效」「白底交互仿真 + 公共领域 16mm 科普老片」，每 `3–5s` 推进一次视觉状态。
 
 ## 博客与长文如何配图？（同纸同墨 · 十派变奏 · 两段式零错字）
 
