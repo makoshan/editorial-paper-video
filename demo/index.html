@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>editorial-paper-video · AI 专业视频工作流与避坑指南</title>
+  <style>
+    :root {
+      --bg: #05080F;
+      --card: rgba(15, 23, 38, 0.78);
+      --border: rgba(110, 242, 255, 0.2);
+      --cyan: #6EF2FF;
+      --amber: #FF9F43;
+      --green: #3EF0A0;
+      --rose: #FF8DA1;
+      --text: #F4F7FB;
+      --muted: #8FA3BF;
+      --sans: "Source Han Sans CN", "PingFang SC", -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      background-image:
+        radial-gradient(60vw 45vh at 80% 10%, rgba(110, 242, 255, 0.1), transparent 65%),
+        radial-gradient(45vw 45vh at 15% 85%, rgba(255, 159, 67, 0.08), transparent 65%),
+        linear-gradient(rgba(110, 242, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 242, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 48px 28px 80px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: rgba(110, 242, 255, 0.12); border: 1px solid rgba(110, 242, 255, 0.35);
+      color: var(--cyan); font-family: var(--mono); font-size: 12px; font-weight: 700;
+    }
+    h1 {
+      margin-top: 18px;
+      font-size: clamp(32px, 4.2vw, 54px);
+      font-weight: 900; line-height: 1.15;
+      background: linear-gradient(105deg, #fff 35%, #9AF2FF 78%, #FFD29D 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { margin-top: 14px; font-size: 17px; color: var(--muted); max-width: 860px; }
+    .lead strong { color: #EAF4FF; }
+    .sec-title {
+      margin-top: 52px; margin-bottom: 18px;
+      font-size: 26px; font-weight: 900; color: #fff;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sec-title span { font-family: var(--mono); font-size: 13px; color: var(--cyan); }
+    .glass {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; backdrop-filter: blur(14px);
+    }
+
+    /* 巨幕播放器 */
+    .cinema {
+      display: grid; grid-template-columns: 1.45fr 0.75fr; gap: 20px;
+      height: 490px;
+    }
+    .screen {
+      padding: 14px; display: flex; flex-direction: column;
+      background: rgba(6, 10, 18, 0.92);
+    }
+    .vbox {
+      flex: 1; min-height: 0; border-radius: 10px; overflow: hidden;
+      background: #000; display: flex; align-items: center; justify-content: center;
+    }
+    .vbox video { width: 100%; height: 100%; object-fit: contain; }
+    .vcap { margin-top: 10px; font-size: 15px; font-weight: 800; color: #fff; }
+    .vcap small { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--amber); margin-bottom: 2px; }
+    .playlist { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .reel {
+      flex: 1; padding: 10px 12px; cursor: pointer;
+      display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center;
+      transition: all 0.2s ease;
+    }
+    .reel:hover, .reel.active {
+      border-color: var(--cyan); background: rgba(16, 40, 58, 0.92);
+    }
+    .reel img { width: 92px; height: 60px; object-fit: cover; border-radius: 8px; background: #000; }
+    .reel .rt { font-family: var(--mono); font-size: 11px; color: var(--cyan); font-weight: 700; }
+    .reel .rn { font-size: 14.5px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .reel .rd { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+
+    /* 六步流水线 */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step { padding: 18px 20px; }
+    .step .sn { font-family: var(--mono); font-size: 11.5px; color: var(--cyan); font-weight: 800; }
+    .step h3 { font-size: 17px; margin-top: 6px; color: #fff; }
+    .step p { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+    .step .gate {
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);
+      font-family: var(--mono); font-size: 11.5px; color: var(--green);
+    }
+
+    /* 6 条实打实避坑经验 */
+    .exps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .exp { padding: 18px 20px; }
+    .exp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .exp-tag { font-family: var(--mono); font-size: 11.5px; color: var(--amber); font-weight: 800; }
+    .exp-badge {
+      font-family: var(--mono); font-size: 11px; padding: 2px 9px; border-radius: 999px;
+      background: rgba(255, 92, 119, 0.16); color: var(--rose); border: 1px solid rgba(255, 92, 119, 0.35);
+    }
+    .exp h3 { font-size: 16.5px; margin-top: 8px; color: #fff; }
+    .exp .pit { font-size: 13px; color: #A6B6CC; margin-top: 6px; }
+    .exp .fix {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 13px; color: #DFF8FF;
+    }
+    .exp .fix strong { color: var(--green); }
+
+    /* 交互式组件用途拆解面板 */
+    .arch-box {
+      display: grid; grid-template-columns: 310px 1fr; gap: 18px;
+    }
+    .arch-nav { display: flex; flex-direction: column; gap: 8px; }
+    .arch-btn {
+      text-align: left; padding: 12px 15px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      color: #DCE8F8; cursor: pointer; font-family: var(--sans);
+      transition: all 0.18s ease;
+    }
+    .arch-btn:hover, .arch-btn.on {
+      border-color: var(--cyan); background: rgba(16, 40, 58, 0.92);
+      transform: translateX(3px);
+    }
+    .arch-btn small { display: block; font-family: var(--mono); font-size: 11px; color: var(--cyan); font-weight: 700; }
+    .arch-btn strong { display: block; font-size: 14.5px; margin-top: 2px; }
+    .arch-panel { padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .arch-row { padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); }
+    .arch-row .al { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--amber); margin-bottom: 4px; }
+    .arch-row.alt .al { color: var(--green); }
+    .arch-row .av { font-size: 14px; color: #E2EEF9; line-height: 1.55; }
+
+    /* 本地模型 + 脚本栈 */
+    .codebox {
+      padding: 18px 22px; font-family: var(--mono); font-size: 13px; color: var(--cyan);
+      background: rgba(5, 9, 18, 0.9); border-radius: 14px; border: 1px solid var(--border);
+      overflow-x: auto; line-height: 1.7;
+    }
+    @media (max-width: 900px) {
+      .cinema { grid-template-columns: 1fr; height: auto; }
+      .vbox { height: 320px; }
+      .steps, .exps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">OPEN-SOURCE AGENT SKILL · EDITORIAL-PAPER-VIDEO V1.6.6 · MIT</span>
+    <h1>一套开源视频 Skill：<br />做小红书/B站 · 总结 AI 回复 · 学新知识</h1>
+    <p class="lead">
+      既能用来做 <strong>小红书 / B 站专业视频</strong>，也能 <strong>用视频方式帮你总结 AI 的复杂回复</strong>，或呼应 Karpathy 的 3b1b 动效范式 <strong>用来学习新知识、拆解晦涩论文</strong>。<strong>AI 负责数据选题与无限改版，最重要的是原创与你的心思</strong>——本仓库开源整套本地无限改版 × 按需云端升舱工作流与 7 个工程脚本。
+    </p>
+
+    <h2 class="sec-title"><span>01 · SAMPLE REELS</span>成片样例直放（同一套 Skill 产出）</h2>
+    <div class="cinema">
+      <div class="glass screen">
+        <div class="vbox">
+          <video id="player" controls playsinline preload="metadata" poster="videos/intro-poster.jpg">
+            <source src="editorial-paper-video-intro-1080p.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="vcap">
+          <small id="vTag">INTRO · 官方 75 秒 Skill 介绍片（1080p30 · film_gate 全绿）</small>
+          <span id="vTitle">editorial-paper-video 开源 Skill 介绍视频（01:15）</span>
+        </div>
+      </div>
+      <div class="playlist">
+        <div class="glass reel active" data-i="0">
+          <img src="videos/intro-poster.jpg" alt="Skill 介绍视频" />
+          <div>
+            <div class="rt" style="color:var(--amber);">INTRO · 01:15 ★ 本 Skill 介绍片</div>
+            <div class="rn">editorial-paper-video 介绍视频</div>
+            <div class="rd">用本 Skill 自身母带与门禁全绿产出</div>
+          </div>
+        </div>
+        <div class="glass reel" data-i="1">
+          <img src="videos/00-poster.jpg" alt="样例 1" />
+          <div>
+            <div class="rt">SAMPLE 01 · 02:22</div>
+            <div class="rn">硬件内部结构拆解</div>
+            <div class="rd">实拍 + 标注 + 紧裁字幕 + 16mm 统一质感</div>
+          </div>
+        </div>
+        <div class="glass reel" data-i="2">
+          <img src="videos/01-poster.webp" alt="样例 2" />
+          <div>
+            <div class="rt">SAMPLE 02 · 02:22</div>
+            <div class="rn">复古纸本访谈精讲</div>
+            <div class="rd">本地 MiniMax H3 + 声纹克隆 + 静态闪避母带</div>
+          </div>
+        </div>
+        <div class="glass reel" data-i="3">
+          <img src="videos/02-poster.jpg" alt="样例 3" />
+          <div>
+            <div class="rt">SAMPLE 03 · 03:57</div>
+            <div class="rn">电路与模拟前端精讲</div>
+            <div class="rd">Manim 连续物理推演 + 乘法融纸原理图</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec-title"><span>02 · 6-STEP PIPELINE</span>六步工程化闭环</h2>
+    <div class="steps">
+      <div class="glass step">
+        <div class="sn">STEP 01 · 选题与 12s 拉片</div>
+        <h3>数据辅助选题 + 12s Demo 先行</h3>
+        <p>AI 按历史封面/互动量辅助选题，人定原创主线；<code>fetch_ref_clip.py</code> 切 12 秒参考节奏，先做 12s Demo 验真再扩全片。</p>
+        <div class="gate">GATE: 拒绝盲渲全片 · 5 秒完播钩子</div>
+      </div>
+      <div class="glass step">
+        <div class="sn">STEP 02 · 量子位风格口播与克隆</div>
+        <h3>量子位风格活人感稿 + 发音词典</h3>
+        <p>参考「量子位」科技科普写法（先炸体感、参数译人话、主动挑刺）再过 <code>humanizer-zh</code> 去 AI 味；送 Qwen3-TTS 前用词典替喂单音字并审 WAV 首尾 10ms。</p>
+        <div class="gate">GATE: 量子位风格 · --strict-polyphone 零告警</div>
+      </div>
+      <div class="glass step">
+        <div class="sn">STEP 03 · 本地无限拍底片</div>
+        <h3>本地 H3 无限改版 / 终版可切 Seedance</h3>
+        <p>PyMuPDF 无损去字融纸后本地跑 MiniMax H3 免费无限调版，定稿高光镜可切 Seedance；ACE-Step 24s 出配乐。</p>
+        <div class="gate">GATE: 0 英文乱码 · 0 奇幻道具穿帮</div>
+      </div>
+      <div class="glass step">
+        <div class="sn">STEP 04 · 代码动效与引线</div>
+        <h3>连续物理推演 + 固定机位引线</h3>
+        <p>Manim / Remotion 跑实时物理波形；叠引线的 AI 底片锁死 <code>static camera</code>，推拉摇移交代码层同步变换。</p>
+        <div class="gate">GATE: 引线漂移 ≤ 3 px · 0 静态死帧</div>
+      </div>
+      <div class="glass step">
+        <div class="sn">STEP 05 · 静态母带与 BT.709</div>
+        <h3>-14 LUFS 静态闪避 + 单遍紧裁叠字</h3>
+        <p><code>cinema_master.py</code> 做单句静态定标与 -7.5 dB 连续闪避，字幕硬对齐切点并双层锁死 BT.709 防偏色。</p>
+        <div class="gate">GATE: 跨切点 0 · colr 全项 bt709</div>
+      </div>
+      <div class="glass step">
+        <div class="sn">STEP 06 · 逐镜抽帧与分流</div>
+        <h3>每镜中点联系表 + film_gate 体检</h3>
+        <p>按全片每个独立镜头中点出联系表逐格目检，跑 <code>film_gate.py</code> 量化门禁，并按 B 站/小红书分流封面。</p>
+        <div class="gate">GATE: 快动帧 ≥ 3.5% · 空屏 0.000s</div>
+      </div>
+    </div>
+
+    <h2 class="sec-title"><span>03 · FIELD PLAYBOOK</span>6 条实打实踩出来的避坑硬经验</h2>
+    <div class="exps">
+      <div class="glass exp">
+        <div class="exp-top"><span class="exp-tag">EXP 01 · 平台封面分流</span><span class="exp-badge">掉量 3.3× · 掉赞 14×</span></div>
+        <h3>小红书竖屏别发多栏参数报纸卡</h3>
+        <p class="pit">坑：同日对照实测，竖屏套多栏参数 Riso 卡或留上下灰边，直接掉量 3.3×、掉赞 14×。</p>
+        <p class="fix"><strong>解法：</strong>B 站留 16:9 报纸风封面；小红书死守 3:4 满幅单焦点实拍首图（主体 ≥75%、≤10 字、0 参数表）。</p>
+      </div>
+      <div class="glass exp">
+        <div class="exp-top"><span class="exp-tag">EXP 02 · 逐镜全抽帧</span><span class="exp-badge">句中点 100% 漏检</span></div>
+        <h3>废除「按句中点 0.50 抽帧」</h3>
+        <p class="pit">坑：单句拆 0.45+0.55 两镜时，按句中点抽帧永远只截后半镜，前半镜误插旧空镜完全漏检。</p>
+        <p class="fix"><strong>解法：</strong>强制按每个独立镜头中点生成 <code>all_shots_sheet.jpg</code> 联系表，专名严禁拿跨项目空镜顶替。</p>
+      </div>
+      <div class="glass exp">
+        <div class="exp-top"><span class="exp-tag">EXP 03 · 音画母带红线</span><span class="exp-badge">首字压扁 ~5 dB</span></div>
+        <h3>禁用整轨动态 loudnorm</h3>
+        <p class="pit">坑：口播+配乐整轨跑动态 loudnorm 会暴提安静前奏、压扁首字瞬态 ~5 dB。</p>
+        <p class="fix"><strong>解法：</strong>单句 -23.2 LUFS 静态定标 + 配乐 -34.5 LUFS 连续闪避 -7.5 dB（人声高于配乐 18.8 dB）；纯换音轨 <code>-c:v copy</code> 仅 12 秒。</p>
+      </div>
+      <div class="glass exp">
+        <div class="exp-top"><span class="exp-tag">EXP 04 · 多音字防盲放</span><span class="exp-badge">Whisper 查不出来</span></div>
+        <h3>别指望 Whisper 校验中文多音字</h3>
+        <p class="pit">坑：Whisper 对重戴(chóng)与重(zhòng)都输出「重」，字符覆盖率 100% 依然读错。</p>
+        <p class="fix"><strong>解法：</strong>送 TTS 前过发音词典替喂同音单音字（重戴→崇戴、校准→较准），字幕留原字 + 审计 WAV 首尾 10ms。</p>
+      </div>
+      <div class="glass exp">
+        <div class="exp-top"><span class="exp-tag">EXP 05 · 底片防穿帮</span><span class="exp-badge">乱码 + 自动塞笔</span></div>
+        <h3>去字喂图 + 空手否定词 + 固定机位</h3>
+        <p class="pit">坑：原图英文小字喂视频模型会揉成乱码；写「空手写字」会自动往手里塞笔。</p>
+        <p class="fix"><strong>解法：</strong>PyMuPDF 无损去字再喂 H3；空手必写 <code>strictly EMPTY BARE FINGERS, NO pen</code>；叠引线锁 <code>static camera</code>。</p>
+      </div>
+      <div class="glass exp">
+        <div class="exp-top"><span class="exp-tag">EXP 06 · 显存与色彩门禁</span><span class="exp-badge">40GB 显存 OOM</span></div>
+        <h3>显存共存 + 双锁 BT.709 + 防豆腐块</h3>
+        <p class="pit">坑：H3 切 TTS 触发 OOM；PNG 叠字丢 BT.709 变灰；西文字体画中文静默出 □□□。</p>
+        <p class="fix"><strong>解法：</strong>调 <code>POST $COMFYUI_URL/free</code> 释显存不杀进程；单遍叠字双锁 BT.709；FreeType <code>.notdef</code> 位图指纹硬拦截缺字。</p>
+      </div>
+    </div>
+
+    <h2 class="sec-title"><span>04 · COMPONENT EXPLORER</span>每个组件干什么用？为什么选它？怎么替换？</h2>
+    <div class="arch-box">
+      <div class="arch-nav" id="archNav">
+        <button class="arch-btn on" data-k="0"><small>01 · 拉片学运镜</small><strong>fetch_ref_clip.py</strong></button>
+        <button class="arch-btn" data-k="1"><small>02 · 去 AI 味写稿</small><strong>量子位风稿 + humanizer</strong></button>
+        <button class="arch-btn" data-k="2"><small>03 · 零成本配音克隆</small><strong>Qwen3-TTS-1.7B</strong></button>
+        <button class="arch-btn" data-k="3"><small>04 · 锁帧 + 根治多音字</small><strong>Whisper + 前置词典</strong></button>
+        <button class="arch-btn" data-k="4"><small>05 · 无头 GPU 拍底片</small><strong>ComfyUI + 16mm H3</strong></button>
+        <button class="arch-btn" data-k="5"><small>06 · 静态母带与硬门禁</small><strong>cinema_master + film_gate</strong></button>
+      </div>
+      <div class="glass arch-panel" id="archPanel">
+        <div style="font-size:20px;font-weight:900;color:#fff;" id="apTitle">fetch_ref_clip.py — 自动拉取 12 秒标杆片，教 AI 学运镜</div>
+        <div class="arch-row"><div class="al">WHAT IT DOES · 它到底干什么用？</div><div class="av" id="apUse">自动在 B 站 / YouTube 检索高赞标杆片（如 Vox 复古纸本动画），用 yt-dlp --download-sections 只切前 12 秒不拖全片，FFmpeg 抽 1fps 拼 4×3 联系表并按 scene>0.30 算出镜头切换秒数。</div></div>
+        <div class="arch-row"><div class="al">WHY THIS · 为什么一定要有这一步？</div><div class="av" id="apWhy">不给参考直接让 AI 盲渲，99% 会做成呆板翻页 PPT。先看联系表量出别人几秒切一镜、构图怎么留白，做完 12 秒样片验真再扩全片，成片质感直接上台阶。</div></div>
+        <div class="arch-row alt"><div class="al">SWAP / ALTERNATIVES · 怎么替换成别的方案？</div><div class="av" id="apSwap">不想自动搜片时，直接把你收藏的任何 12 秒本地参考视频喂给脚本抽联系表即可。</div></div>
+      </div>
+    </div>
+
+    <h2 class="sec-title"><span>05 · QUICK START</span>直接使用开源 Skill 与门禁脚本</h2>
+    <pre class="codebox"># 1. 将本目录（含 SKILL.md、scripts/、templates/）放入你的 Agent Skills 目录
+# 2. 运行母带与切点对齐自检（正反例全自动验证）
+python3 scripts/cinema_master.py --self-test
+
+# 3. 对任意成片运行量化体检门禁（快动帧 / 空屏 / AI slop 占比）
+python3 scripts/film_gate.py your_video.mp4 --no-template
+
+# 4. 释放本地 ComfyUI 显存以无缝切换 Qwen3-TTS（绝不杀进程）
+curl -s -X POST "${COMFYUI_URL:-http://127.0.0.1:8188}/free" \
+  -H 'Content-Type: application/json' -d '{"unload_models": true, "free_memory": true}'</pre>
+  </div>
+
+  <script>
+    const reels = [
+      { src: 'editorial-paper-video-intro-1080p.mp4', poster: 'videos/intro-poster.jpg', tag: 'INTRO · 官方 75 秒 Skill 介绍片（1080p30 · film_gate 全绿）', title: 'editorial-paper-video 开源 Skill 介绍视频（01:15）' },
+      { src: 'videos/00-meta-teardown.mp4', poster: 'videos/00-poster.jpg', tag: 'SAMPLE 01 · 硬件结构深度拆解', title: '竖屏硬件内部结构拆解样例（02:22）' },
+      { src: 'videos/01-meta-reardon.mp4', poster: 'videos/01-poster.webp', tag: 'SAMPLE 02 · 复古纸本访谈精讲', title: '本地 MiniMax H3 + 双人声纹克隆精讲样例（02:22）' },
+      { src: 'videos/02-ads1298-explainer.mp4', poster: 'videos/02-poster.jpg', tag: 'SAMPLE 03 · 电路与模拟前端精讲', title: 'Manim 连续物理推演 + 乘法融纸原理样例（03:57）' },
+    ];
+    const player = document.getElementById('player');
+    document.querySelectorAll('.reel').forEach((el) => {
+      el.addEventListener('click', () => {
+        const i = Number(el.dataset.i);
+        const r = reels[i];
+        document.querySelectorAll('.reel').forEach((n, idx) => n.classList.toggle('active', idx === i));
+        player.pause();
+        player.poster = r.poster;
+        player.querySelector('source').src = r.src;
+        player.load();
+        player.play().catch(() => {});
+        document.getElementById('vTag').textContent = r.tag;
+        document.getElementById('vTitle').textContent = r.title;
+      });
+    });
+
+    const archData = [
+      {
+        title: 'fetch_ref_clip.py — 自动拉取 12 秒标杆片，教 AI 学运镜',
+        use: '自动在 B 站 / YouTube 检索高赞标杆片（如 Vox 复古纸本动画），用 yt-dlp --download-sections 只切前 12 秒不拖全片，FFmpeg 抽 1fps 拼 4×3 联系表并按 scene>0.30 算出镜头切换秒数。',
+        why: '不给参考直接让 AI 盲渲，99% 会做成呆板翻页 PPT。先看联系表量出别人几秒切一镜、构图怎么留白，做完 12 秒样片验真再扩全片，成片质感直接上台阶。',
+        swap: '不想自动搜片时，直接把你收藏的任何 12 秒本地参考视频喂给脚本抽联系表即可。',
+      },
+      {
+        title: '量子位风格活人感稿件 — 把晦涩论文译成人话',
+        use: '负责把枯燥的英文论文、专利和工程日志改写成 5 秒抓人、句句有信息增量的短视频口播稿。',
+        why: '参考「量子位」科技科普写法（先炸反差体感、硬核参数一句译人话、主动挑刺讲真缺点、短句断行），再过 humanizer-zh 砍掉「不是 X 而是 Y / 三条启示」AI 八股，观众才听得进去。',
+        swap: '可把风格样例替换为任何你喜欢的科技媒体、UP 主或个人口播习惯。',
+      },
+      {
+        title: 'Qwen3-TTS-1.7B — 本地免费音色克隆与按句精修',
+        use: '离线生成 48kHz 单句口播 WAV，支持克隆你自己的真人音色，也支持把英文大牛访谈跨语种克隆成双人中文播客。',
+        why: '仅 1.7B 轻量、消费级显卡/DGX Spark 都能飞快跑、中英混读自然；按句哈希缓存改一词只重跑一句，0 元 API 费完美支撑「无限改版」。',
+        swap: '配音层完全解耦（只交标准 WAV 给母带脚本），随时可无缝配置 ElevenLabs、豆包/火山引擎、阿里云、MiniMax 或 Gemini TTS 等付费 API。',
+      },
+      {
+        title: 'Whisper large-v3 + 前置发音词典 — 词级锁帧与根治多音字',
+        use: '前置词典事前防读错，Whisper 事后输出精确到毫秒的词级字幕时间轴，并拦截吞字/漏字。',
+        why: '所有输出汉字的 ASR 都会把读错的 zhòng 戴自动纠偏写成「重戴」，查不出多音字；所以多音字必须靠前置词典替喂单音字（重戴→崇戴）事前根治，Whisper 专心做中英混读锁帧。',
+        swap: '纯中文项目里，时间轴对齐可直接换用 FunASR、SenseVoice 或 Qwen3-ForcedAligner。',
+      },
+      {
+        title: 'ComfyUI + 16mm 本地 H3 胶片 — 无头 GPU 拍活无字原图',
+        use: '把 PyMuPDF 无损去字融纸后的论文图/硬件拍活成 4–5 秒有光影微动的无字 16mm 复古底片（~97s 出条），同机 ACE-Step 24s 出配乐。',
+        why: '刻意不在 ComfyUI 里堆百节点花哨特效，只把它当无头 GPU 微服务调 5 个 HTTP 接口（含 /free 释 40GB 显存）；16mm 暖光颗粒彻底去 AI 塑料味，文字全交代码层叠放零乱码。',
+        swap: '没有本地 GPU 或定稿高光镜头需要拔高上限时，无缝切 Seedance（火山引擎/抖音 API）等商业视频接口。',
+      },
+      {
+        title: 'cinema_master.py + film_gate.py — 音画母带与质量闸门',
+        use: '负责 -14 LUFS 静态闪避混音、单遍紧裁叠字双锁 BT.709、切点对齐，以及上线前的量化体检拦截。',
+        why: '实测消灭四大高频翻车：动态 loudnorm 压扁人声 ~5 dB、多轮叠字变灰偏色、西文字体渲染中文豆腐块、以及整片没快动作像翻 PPT。',
+        swap: '纯 Python + FFmpeg 实现，零框架绑定，可直接独立塞进任何视频流水线当质检闸门。',
+      },
+    ];
+    document.querySelectorAll('.arch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.arch-btn').forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        const d = archData[Number(btn.dataset.k)];
+        document.getElementById('apTitle').textContent = d.title;
+        document.getElementById('apUse').textContent = d.use;
+        document.getElementById('apWhy').textContent = d.why;
+        document.getElementById('apSwap').textContent = d.swap;
+      });
+    });
+  </script>
+</body>
+</html>

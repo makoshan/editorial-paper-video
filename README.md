@@ -1,0 +1,86 @@
+# editorial-paper-video
+
+一套把「AI 做专业视频」变成**可复现软件发布**的 Agent Skill 与工程脚本集（v1.6.6）。
+
+### 一套 Skill，三种高频用法
+1. **做小红书 / B 站专业视频**：自动适配 16:9 / 9:16、平台封面分流与 `-14 / -16 LUFS` 双响度，对外输出高质感内容；
+2. **用视频总结 AI 回复**：AI 干完复杂任务或长回复后，自动生成 30–60 秒可视化汇报视频，告别硬啃长段 Markdown；
+3. **学新知识 / 啃晦涩论文**：呼应 Karpathy 的 3Blue1Brown 动效理解范式，把英文论文与复杂机理拆成直观动态推导视频。
+
+核心理念：
+- **本地无限改版 × 按需云端升舱**：草稿与迭代用本地 GPU（MiniMax H3 + Qwen3-TTS + ACE-Step + Whisper）零 API 费反复打磨；定稿高光镜头可按需切换商业视频 API（如 Seedance）。
+- **AI 负责数据选题与工程门禁，人负责原创与心思**：不要指望 AI 自动一键产出好视频；把踩过的坑写成确定性脚本门禁，把精力留给一手拆解与原创表达。
+
+## 目录结构
+
+- `SKILL.md` — 主视频生产 Agent Skill（兼容 Claude Code / Codex / Antigravity）
+- `skills/english-to-chinese-media-pack/SKILL.md` — 姐妹 Skill：把任意英文播客/访谈/论文 PDF **一源三发**转为「中文精剪文字稿（+可选克隆播客）+ 中文深度博客（图版与 Gwern 脚注）+ 中文精讲视频」
+- `scripts/fetch_ref_clip.py` — 自动拉取参考片前 12 秒并生成 4×3 拉片联系表
+- `scripts/prep_paper_assets.py` — 白底论文/教材线稿乘法融纸与底色校准
+- `scripts/splice_h3_cinema.py` — 16mm 本地 H3 胶片 × 代码动效混剪与透明字幕叠加
+- `scripts/cinema_master.py` — `-14 LUFS` 静态闪避母带 + 单遍紧裁 `BT.709` 锁色 + 切点对齐 + `.notdef` 防豆腐块（内置 `--self-test`）
+- `scripts/film_gate.py` — 运动帧占比 / 空屏 / AI slop 蓝紫占比自动化量化门禁
+- `scripts/make_cover_editorial_riso.py` — 暖纸出版 × 孔版像素（Editorial Riso）16:9 / 4:3 双封面生成器
+- `templates/` — Manim 暖纸主题基类与并行增量渲染模板
+- `demo/index.html` — 离线可打开的纯经验与成片样例演示页
+
+## 六条实打实的踩坑经验（已固化进脚本）
+
+1. **小红书封面分流**：实测多栏参数 Riso 报纸卡在小红书竖屏同日掉量 `3.3×`、掉赞 `14×` → B 站留 16:9 报纸风，小红书死守 `3:4` 满幅单焦点实拍首图（主体 ≥75%、≤10 字）。
+2. **逐镜抽帧防漏检**：单句拆 `0.45 + 0.55` 两镜时，按句中点 `0.50` 抽帧 100% 漏检前半镜错配 → 强制全片每个独立镜头中点出 `all_shots_sheet` 联系表。
+3. **禁整轨动态 `loudnorm`**：动态 `loudnorm` 会抬吵前奏并压扁首字瞬态 ~5 dB → 改单句 `-23.2 LUFS` 静态定标 + 配乐 `-34.5 LUFS` 连续闪避 `-7.5 dB`（换音轨 `-c:v copy` 仅 12 秒）。
+4. **多音字别信 Whisper**：Whisper 对 `重戴(chóng)` / `重(zhòng)` 都输出「重」→ 送 TTS 前过发音词典替喂同音单音字（字幕保持原字）+ 审 WAV 首尾 10ms。
+5. **AI 底片防穿帮**：PyMuPDF 矢量无损去字再喂图生视频；空手动作必加 `strictly EMPTY BARE FINGERS, NO pen`；叠引线底片锁 `static camera`（代码层运镜，漂移 ≤3px）。
+6. **本地显存共存 + 色彩/缺字门禁**：ComfyUI ↔ Qwen3-TTS 切换调 `POST $COMFYUI_URL/free` 释显存（不杀进程）；单遍紧裁叠字双锁 `BT.709`；`.notdef` 位图指纹拦截西文字体缺中文豆腐块。
+
+## 6 大视频风格矩阵（按题材分流，不是单一 AI 抽卡画风）
+
+| 风格 | 视觉语言与质感 | 典型引擎 / 管线 | 适用场景 |
+|---|---|---|---|
+| **01 · 暖纸本学术纪录片 × 16mm 胶片**（主力） | 暖宣纸 `#F6F2E9` 工程细格 + 铜版插画 + 1970s 16mm 颗粒暗角 + 3b1b 连续推演 | `editorial-paper-video`（MiniMax H3 + Manim/Remotion + `cinema_master`） | 论文精讲、硬件/专利拆解、大牛访谈 |
+| **02 · 纯 3Blue1Brown 数学/物理推演** | 实时连续波形、方程演化、信号级联与动态柱状图 | `manim-explainer`（ManimCE + 离线克隆配音） | 呼应 Karpathy 范式，啃晦涩英文论文与算法原理 |
+| **03 · Apple 风格单色工程红线动效** | 极简黑白单色尺寸图，线条自绘入场 → 拉远 → 图层爆炸（~10s） | `dimensional-drawing-motion` | 硬件/UI 规格解剖、产品片头 |
+| **04 · 真实 CAD 3D 机械装配动画** | 基于真实 3D 模型从爆炸态逐步装回，展示插接、穿壳与剖面 | `mechanical-assembly-animation` + Blender 写实渲染 | 开源硬件装配演示、结构卖点展示 |
+| **05 · 科研总装图进展汇报视频** | STE 分区总装图 + 3D 图表 + 同源网页播放器 | `progress-video` | 每次 AI 工作完/实验结束后的 30–60 秒可视化总结汇报 |
+| **06 · 实拍快剪 & 剧情动画混剪** | ① 9:16 App/硬件录屏去死时间快剪；② 静态分镜 → 本地草稿 → Seedance 终版 | `xhs-demo-cut` / `agentic-video-factory` | App 功能演示、线下聚会实录、IP 剧情短片 |
+
+## 架构分工与每个组件到底干什么用
+
+```mermaid
+flowchart LR
+  A["1. 选题与拉片<br/>fetch_ref_clip.py"] --> B["2. 量子位口播 + 配音<br/>Qwen3-TTS / 付费API"]
+  B --> C["3. 词级锁帧<br/>Whisper + 前置词典"]
+  A --> D["4. 无字底片 + 配乐<br/>ComfyUI (H3/ACE) / Seedance"]
+  C --> E["5. 3b1b动效 + 母带<br/>Manim/Remotion + cinema_master"]
+  D --> E
+  E --> F["6. 量化门禁交付<br/>film_gate + 逐镜抽帧"]
+```
+
+| 组件 / 概念 | 它到底干什么用？ | 为什么选它（实测原因） | 怎么换成别的方案（不锁死） |
+|---|---|---|---|
+| **`fetch_ref_clip.py`** | **拉片学运镜**：自动搜标杆片，只切前 12 秒出 `4×3` 联系表 + 算切镜秒数（`scene>0.30`） | 不给参考直接让 AI 盲渲，99% 会做成静态贴图 PPT；先看联系表学别人节奏再出 12s 样片最稳 | 也可手动丢任意 12s 本地参考视频进 FFmpeg 抽联系表 |
+| **量子位活人感稿件** | **去 AI 味写口播**：把晦涩论文翻成短句、反差体感和人话 | 避免 AI 写「不是 X 而是 Y / 三条启示」八股；参考「量子位」写法 + `humanizer-zh` 观众才听得下去 | 可替换为你自己偏好的专栏/UP 主文风样本 |
+| **`Qwen3-TTS-1.7B`** | **配音与音色克隆**：生成 48kHz 单句口播 WAV（支持个人/双人跨语种克隆） | 1.7B 本地飞快跑、中英混读自然、按句缓存改一词零成本，完美支持「无限改版」 | 配音层完全解耦，随时可换 **ElevenLabs / 豆包 / 阿里云 / MiniMax / Gemini TTS** |
+| **`Whisper` + 前置词典** | **锁字幕时间轴 + 根治多音字**：词典事前防读错，ASR 事后对齐词级秒数与捉吞字 | 所有输出汉字的 ASR 都查不出多音字（会把读错的 `zhòng 戴` 纠偏成「重戴」），必须前置替单音字 | 纯中文项目可把 Whisper 无缝换为 **FunASR / SenseVoice / Qwen3-ForcedAligner** |
+| **关键帧 / 首帧静态图** | **先锁画面再拍视频**：决定成片长什么样，绝不拿视频 API 盲抽首帧 | ① 论文/硬件用 PyMuPDF 去字真图；② **Codex `image_gen`（`codex exec -i`）** 擅长多参考图锁角色定妆照与构图；③ **Nano Banana（Gemini 生图）** 擅长复古铜版插画与高审美主视觉 | 按题材任选，锁定首帧后再喂 I2V（注意：Seedream 是生图，Seedance 才是视频） |
+| **`ComfyUI` + `16mm H3`** | **无头 GPU 推理微服务**：把锁定首帧拍活成 4–5 秒无字 16mm 复古底片 + 24s 配乐 | 全程云端 API 反复抽卡非常烧钱；先本地 H3 零费用无限改版，只调 5 个 HTTP 接口（含 `/free` 释显存），文字全交代码层 | 定稿高光镜头需要拔高上限，或无本地 GPU 时，无缝切 **Seedance（火山引擎/抖音 API）** |
+| **`cinema_master` + `film_gate`** | **音画母带与质量闸门**：`-14 LUFS` 静态闪避、单遍锁 `BT.709`、拦截空屏与 PPT 感 | 避开动态 `loudnorm` 压扁人声 ~5 dB、PNG 叠字偏色、西文字体中文豆腐块等高频翻车 | 纯 Python + FFmpeg 零绑定，任何视频项目都能直接单独拿去跑体检 |
+
+## 博客与长文如何配图？（同纸同墨 · 十派变奏 · 两段式零错字）
+
+给长文或周刊配图最怕两件事：① AI 生图把中文字画花；② 整篇文章配图全是同一个模子。本套流程采用经实测验证的四步法：
+
+1. **按内容路由 10 大历史科学画派（防「一个调」）**：力学/结构用 Harvey 雕刻排线、信号流用卡哈尔钢笔手稿、横断面用德式无框弧排、器件横评用 18 世纪器械标本页、波形频谱用 Marey 深炭黑熏烟纸记纹鼓、连续动作用 Muybridge 暗底九宫格——**相邻两图绝不用同画派、同骨架**。
+2. **两段式零错字管线**：生图模型**只出零文字原生底图** → ImageMagick 去透明黑底并线性融纸到暖纸底色（`#f8f5ec`）→ 叠加同源复古 SVG 标注（羽状箭、弧排文字、花体 `Fig.`）→ `rsvg-convert --width=2460` 导 3× Retina PNG。
+3. **一鱼两吃复用视频静止帧**：从配套原理视频中抽静止帧、裁掉底部字幕条、用 `magick -fuzz 3% -fill '#f8f5ec' -opaque '#ffffff'` 融入暖纸底。
+4. **逐张肉眼抽检**：上线前逐张检查无黑底、无白纸块、无字叠线。
+
+## 快速自检
+
+```bash
+python3 scripts/cinema_master.py --self-test
+```
+
+## License
+
+MIT
