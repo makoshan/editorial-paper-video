@@ -223,4 +223,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
 
 1. **三智能体可执行代码闭环（`Planner → Coder → Critic`）**：公式推演、物理机制与数据图表全部交由可执行代码（Manim / HTML Canvas / SVG / Three.js）渲染，再由视觉 Critic 按 **Structure / Style / Quality** 三维度抽帧质检并自动修代码重渲。
 2. **代码几何代理 + 参考图定妆 → `MiniMax-H3` 视觉升维**：先用 Three.js / HTML Canvas / Blender 生成 100% 精确控几何与运镜的代理视频 `code_video.mp4`，抽首帧经生图模型（Codex `image_gen` / Nano Banana）锁定零文字风格定妆图 `reference.png`，最后喂入本地 `MiniMax-H3`（I2V 或 `ref2va`）升维成电影质感底片。
-3. **四层零版权自有混合媒材素材库**：按内容混剪「桌面水彩剪纸定格」「黑白高反差钢笔漫画」「扁平手绘水粉动效」「白底交互仿真 + 公共领域 16mm 科普老片」，每 `3–5s` 推进视觉状态，彻底告别单一画风与 PPT 感。
+3. **四层零版权自有混合媒材素材库与人体防恐怖谷硬门禁**：
+   - 微观/抽象对象（细胞膜、离子通道、钠钾泵、RC 电路）用「桌面水彩剪纸定格」；
+   - **人体部位强制去写实化（严禁红肉剥皮解剖手）**：凡涉及手臂/手掌/头部，只许走「极简墨线轮廓」「低饱和扁平几何剪影」或「完整正常皮肤实拍」，送模型前用代码黑名单硬拦截 `anatomical forearm|muscle fibers|exposed muscle|translucent skin|peeled skin|flesh|tendon|blood`；
+   - 配合「黑白高反差钢笔漫画」「扁平手绘水粉动效」「白底交互仿真 + 公共领域 16mm 科普老片」，每 `3–5s` 推进视觉状态，彻底告别单一画风与 PPT 感。
