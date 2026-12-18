@@ -18,6 +18,8 @@
 
 - `SKILL.md` — 主视频生产 Agent Skill（兼容 Claude Code / Codex / Antigravity）
 - `skills/english-to-chinese-media-pack/SKILL.md` — 姐妹 Skill：把任意英文播客/访谈/论文 PDF **一源三发**转为「中文精剪文字稿（+可选克隆播客）+ 中文深度博客（图版与 Gwern 脚注）+ 中文精讲视频」
+- `skills/product-render/` — Blender Cycles + `kicad-cli` 硬件与 PCB 影棚级渲染 Skill（含 `studio.py`、`pcb_render.py`、`pcb3d_export.py`、`compare.py` 与 `setup.sh`：正交俯视/斜视/微距、暗底托盘与近白无缝光棚、缎面沉金/哑光芯片材质、过曝门禁与量化对色）
+- `skills/mechanical-assembly-animation/` — 真实 CAD / Blender 3D 机械爆炸与装回动画 Skill（含 `build_player.py`、`render_video.py`、`glb-player.js`：输出离线可拖动 3D HTML 播放器与同镜头 H.264 MP4）
 - `scripts/fetch_ref_clip.py` — 自动拉取参考片前 12 秒并生成 4×3 拉片联系表
 - `scripts/prep_paper_assets.py` — 白底论文/教材线稿乘法融纸与底色校准
 - `scripts/splice_h3_cinema.py` — 16mm 本地 H3 胶片 × 代码动效混剪与透明字幕叠加

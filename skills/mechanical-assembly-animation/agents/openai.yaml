@@ -1,0 +1,4 @@
+interface:
+  display_name: "机械装配动画"
+  short_description: "把真实 CAD 装配顺序做成可旋转、可拖动的离线动画与同镜头视频"
+  default_prompt: "用 $mechanical-assembly-animation 把这份 CAD 从爆炸状态逐步装回，给我交互版和装配视频。"
