@@ -29,6 +29,16 @@
 - `templates/` — Manim 暖纸主题基类与并行增量渲染模板
 - `demo/index.html` — 离线可打开的纯经验与成片样例演示页
 
+### 配套 Skill 实测产出效果
+
+| `product-render`：Blender 暗底托盘 × 哑光黑金 PCB | `product-render`：浅灰无缝光棚 × 柔和接触阴影 |
+| :---: | :---: |
+| ![Blender Cycles 暗底托盘 PCB 渲染](assets/skill-product-render-dark.jpg) | ![Blender Cycles 浅灰无缝光棚 PCB 渲染](assets/skill-product-render-light.jpg) |
+
+| `mechanical-assembly-animation`：透明壳与双板 3D 爆炸装配 | `english-to-chinese-media-pack`：英文一源三发（双语周刊 + 克隆播客） |
+| :---: | :---: |
+| ![3D 机械爆炸装配动画效果](assets/skill-assembly-exploded.jpg) | ![英文一源三发双语周刊与中文播客效果](assets/skill-media-pack-weekly.png) |
+
 ## 六条实打实的踩坑经验（已固化进脚本）
 
 1. **小红书封面分流**：实测多栏参数 Riso 报纸卡在小红书竖屏同日掉量 `3.3×`、掉赞 `14×` → B 站留 16:9 报纸风，小红书死守 `3:4` 满幅单焦点实拍首图（主体 ≥75%、≤10 字）。
