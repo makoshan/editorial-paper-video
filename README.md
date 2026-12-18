@@ -86,8 +86,9 @@ flowchart LR
 
 ## Code-as-Video 演进（v1.7.1 融合 Code2Video + CodeVideoModel + 自建零版权底片库）
 
-![Four original zero-text Harvard-style bioelectric stock videos generated on local MiniMax H3](assets/original-h3-stock-2x2.jpg)
-> 本地 DGX Spark MiniMax H3 实测产出的四类原创无字科教底片（`t=2.5s` 实帧）：桌面水彩剪纸离子通道、极简墨线前臂肌电手环脉冲（已通过防血肉恐怖谷硬门禁）、黑白钢笔神经元跳跃传导、扁平手绘水粉离子扩散。
+![15 original zero-human bioelectric stock animations generated on local MiniMax H3](assets/original-h3-stock-all15.jpg)
+> 本地 DGX Spark MiniMax H3 实测产出的 **15 条原创无字零人物科教动画底片**（`t=2.5s` 实帧全览，全部通过代码级防血肉/防人物硬门禁）：覆盖离子通道、肌电手环脉冲、髓鞘跳跃传导、突触囊泡释放、电压门控三态失活、RC 膜电路、空间常数衰减、钠钾泵、频率编码、差分降噪、水合壳滤器与动作电位示波器。
+> 完整 **60 支零人物纯动画素材库**（15 条原创 H3 + 39 支精选课程纯动画 + 6 条 16mm 空镜 + 离线交互仿真器）已独立开源至 **[makoshan/bioelectric-video-stock](https://github.com/makoshan/bioelectric-video-stock)**。
 
 吸收 [showlab/Code2Video](https://github.com/showlab/Code2Video)（ICML 2026）与 [code-video-model/CodeVideoModel](https://github.com/code-video-model/CodeVideoModel) 的核心范式，将「代码做视频」沉淀为三条可执行规则（详见 `SKILL.md` 第 12 节）：
 1. **三智能体代码闭环（`Planner → Coder → Critic`）**：公式、电路与交互原理全部交由 Manim / HTML Canvas / SVG / Three.js 代码生成，并由视觉 Critic 按 Structure / Style / Quality 三维度抽帧反馈自动修代码。
