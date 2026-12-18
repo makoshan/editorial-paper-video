@@ -2,6 +2,9 @@
 
 一套把「AI 做专业视频」变成**可复现软件发布**的 Agent Skill 与工程脚本集（v1.6.6）。
 
+[![Watch 75s 1080p Intro Video (v1.6.6 Release)](assets/hero-6frames.jpg)](https://github.com/makoshan/editorial-paper-video/releases/tag/v1.6.6)
+> **点击上图观看 75 秒 1080p 官方介绍视频（[Release v1.6.6](https://github.com/makoshan/editorial-paper-video/releases/tag/v1.6.6)）** — 由本 Skill 自身的 `cinema_master.py`（`-14.0 LUFS / BT.709`）与 `film_gate.py`（快动帧 `13.7%` / 空屏 `0.000s`）全绿产出。
+
 ### 一套 Skill，三种高频用法
 1. **做小红书 / B 站专业视频**：自动适配 16:9 / 9:16、平台封面分流与 `-14 / -16 LUFS` 双响度，对外输出高质感内容；
 2. **用视频总结 AI 回复**：AI 干完复杂任务或长回复后，自动生成 30–60 秒可视化汇报视频，告别硬啃长段 Markdown；
@@ -35,6 +38,9 @@
 
 ## 6 大视频风格矩阵（按题材分流，不是单一 AI 抽卡画风）
 
+![Four sample video styles produced by this workflow](assets/samples-2x2.jpg)
+> 同一套工程管线跨题材产出样例：硬件内部结构拆解（9:16 竖屏）、Editorial Riso 16mm 访谈精讲、3Blue1Brown 连续波形推演、3D CAD 装配与实机混剪。
+
 | 风格 | 视觉语言与质感 | 典型引擎 / 管线 | 适用场景 |
 |---|---|---|---|
 | **01 · 暖纸本学术纪录片 × 16mm 胶片**（主力） | 暖宣纸 `#F6F2E9` 工程细格 + 铜版插画 + 1970s 16mm 颗粒暗角 + 3b1b 连续推演 | `editorial-paper-video`（MiniMax H3 + Manim/Remotion + `cinema_master`） | 论文精讲、硬件/专利拆解、大牛访谈 |
@@ -67,6 +73,9 @@ flowchart LR
 | **`cinema_master` + `film_gate`** | **音画母带与质量闸门**：`-14 LUFS` 静态闪避、单遍锁 `BT.709`、拦截空屏与 PPT 感 | 避开动态 `loudnorm` 压扁人声 ~5 dB、PNG 叠字偏色、西文字体中文豆腐块等高频翻车 | 纯 Python + FFmpeg 零绑定，任何视频项目都能直接单独拿去跑体检 |
 
 ## 博客与长文如何配图？（同纸同墨 · 十派变奏 · 两段式零错字）
+
+![Wellcome multi-school archival scientific plates showcase](assets/plates-showcase.jpg)
+> 实测四连变奏图版样例（铜版解剖与波形 / Marey 暗底熏烟纸记纹鼓 / 德式无框弧排 / 红黑图数核对账本）：生图模型只出零文字原生底图，中文与数据标注全部由确定性 SVG 叠加，彻底告别 AI 错别字。
 
 给长文或周刊配图最怕两件事：① AI 生图把中文字画花；② 整篇文章配图全是同一个模子。本套流程采用经实测验证的四步法：
 
