@@ -30,7 +30,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
 - **物理原理类与复古教材插图动画（MiniMax H3 真电影管线，彻底告别 2D PPT 味）**：
   - 严禁只拿 Manim 挪动 2D 静态图片或放全屏 `1920×1080` 纸纹 `ImageMobject`（既像 PPT 又拖慢 45 倍渲染）；
   - **PDF 原生无损去字**：对电子矢量教材/论文 PDF（如 Kandel），用 PyMuPDF `page.add_redact_annot(..., fill=False)` + `page.apply_redactions(images=0, graphics=0)` 无损剥离全部英文标注、只留纯矢量画稿再融进斑驳羊皮纸 `1024×576` 首帧（防 AI 视频字母畸变）；
-  - **本地 MiniMax H3 4-step Turbo I2V**：走本地 ComfyUI 标准 HTTP API（`$COMFYUI_URL`，如 `http://127.0.0.1:8188`，`/upload/image` → `/prompt` → `/history` → `/view`）顺序拍活为真实 16mm 电影镜头（单条 107 帧 @ 24fps 仅 ~97 秒）；关键高光终版镜头也可按需切换云端商业视频 API（如 Seedance）；
+  - **Spark 本地 MiniMax H3 4-step Turbo I2V**：走 ComfyUI `127.0.0.1:8199` 标准 HTTP API（`/upload/image` → `/prompt` → `/history` → `/view`）顺序拍活为真实 16mm 电影镜头（单条 107 帧 @ 24fps 仅 ~97 秒）；
   - **极克制电影 HUD 混剪**：彻底去掉横贯全屏的 PPT 页眉线，仅在左上放极简罗马章标、在关键台词卡点处浮现复古衬线大数字浮标（Pillow 渲染透明 PNG + `ffmpeg overlay`），底部配原生抗锯齿电影字幕带；若叠加做旧羊皮纸乘法底纹须在 `ffmpeg` 中用 `format=gbrp` 做 `blend=all_mode=multiply`（避开 `rgb24` 回退 YUV 变绿坑）；
    - 文案铁律：每句相比前一句必须有信息增量，犹豫要不要删的句子直接砍；重点盯前 5 秒钩子（5 秒完播率 `< 40%` 直接回炉砍开头废话）。
 
@@ -41,7 +41,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
 - **字体层次**：页眉标题与超大数字用衬线宋体（`Adobe Song Std`），正文、眉标与数据标签用干净无衬线（`PingFang SC`）；Pillow 生成封面时避开超出 `.ttc` 索引范围的 `index`（`STHeiti Medium.ttc` 仅 `0/1`）。
 - **结构语言**：全片用「期刊页眉细横线 + 细顶线三线规格列（`tag` 小号眉标 + 墨黑标题 + 灰褐说明）+ 呼吸留白」排版，配合 `NarratedMovingCameraScene` 极克制推拉运镜（缩放 `0.94–0.96`、水平偏移 `≤ ±0.20`，防切页眉或压字幕）。
 - **反 PPT 硬动画内核（2026-12 升级）**：严禁做成「静态 PNG 贴图 + `FadeIn` 翻页」PPT！每幕必须由至少 1 条 **3Blue1Brown 级连续物理/数学动态演化**驱动（`ValueTracker` + `always_redraw` 实时波形/信号级联放大、电池实时掉电、干扰弹开、神经网络光标扫描、动态坍塌柱状图或 `DecimalNumber` 滚动进度轨），静态论文原图只做实证对照而不占满全屏。
-- **16mm 复古胶片与博物学镜头层（2026-12 升级）**：片头与章间转场可接入 **古董显微镜织纹黑边圆窗遮罩**、**三联竖切胶片拼贴（赭黄旧纸｜微动 B-roll｜黑白颗粒档案）** + 画面正中极简白色衬线词 / `\ 等宽标签 \`；全片末尾统一叠极克制 16mm 动态胶片细颗粒与轻暗角（`noise=alls=6:allf=t+u,vignette=angle=PI/7.5`），消除数码冷感。若需实拍感 B-roll 且无现成视频，优先用本地空闲 GPU 的 ComfyUI 免费跑 **MiniMax H3 4-step Turbo**（`minimax_h3_fl2va_pruned_int8_convrot.safetensors`，只出无字氛围镜头，全部文字走 Pillow/Manim 确定性叠加）。
+- **16mm 复古胶片与博物学镜头层（2026-12 升级）**：片头与章间转场可接入 **古董显微镜织纹黑边圆窗遮罩**、**三联竖切胶片拼贴（赭黄旧纸｜微动 B-roll｜黑白颗粒档案）** + 画面正中极简白色衬线词 / `\ 等宽标签 \`；全片末尾统一叠极克制 16mm 动态胶片细颗粒与轻暗角（`noise=alls=6:allf=t+u,vignette=angle=PI/7.5`），消除数码冷感。若需实拍感 B-roll 且无现成视频，优先用空闲的 `spark-ts` ComfyUI 本地免费 **MiniMax H3 4-step Turbo**（`127.0.0.1:8199`，`minimax_h3_fl2va_pruned_int8_convrot.safetensors`，只出无字氛围镜头，全部文字走 Pillow/Manim 确定性叠加）。
 - **电影级字幕带**：底衬为极薄深墨矩形（`#1C1B18` 透明度 `0.86`）配暖米白字 `#F7F4EC`，位于 `y = -3.22`，同时兼容暖纸画面与全屏实拍。
 - **白底论文图融纸**：原论文白底线稿必须先跑 `scripts/prep_paper_assets.py` 做乘法融纸（映射到 `#F6F2E9`）再嵌入，彻底消除白纸块边缘；若图版自身已带中文标题和图注，严禁在图外再叠重复图注。
 
@@ -66,7 +66,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
    - 运行 `uvx --with pillow --with numpy python scripts/prep_paper_assets.py` 将白底线稿融纸、将铜版插画校准紧裁至 `assets/`；
    - 若有 YouTube 官方演示原片且带 Chrome Cookie 报 `Only images are available`，按 `youtube` 技能在本机终端加 `--extractor-args 'youtube:player_client=tv,web_safari' -f 'bv*+ba/b' --merge-output-format mp4` 拉取，切出实拍段并在顶部用极简半透明墨色细顶带（`#1C1B18` 透明度 `0.80`，高 `0.86`）标明实拍出处。
 3. **写分镜与口播稿**：写 `scenes.md` 与 `spec.json`。**口播稿默认按 `humanizer-zh`「活人感 2.0」来写**：先抛反差/痛点再拆原理（不按论文目录平铺）、讲真实试错与主动挑刺（如续航/局限）、把硬核参数一句译成人话、结尾留现实落差或开放悬念（严禁「三条启示」「不是 X 而是 Y」排比升华，也不硬堆「讲真/好家伙」套壳词）；字幕与口播逐字一致（仅允许数字/单位读法互写，子句控 ≤34 字防截断），全程避开违禁子串（`最大`/`绝对值`/`100% MVC`/`医疗`/`临床`/`第一名`/`圣经`）；若需宣传社区/论坛，结尾加一幕出版刊头页（大衬线域名 + 底部四栏细顶线站内资源目录），**所有站内链接必须先用 `curl` 实测 HTTP 200，严禁放 404 死链**。
-4. **合成配音**：优先在本地 GPU 上批量离线克隆（复用按句缓存，修改单幕仅增量合成新增句）。
+4. **合成配音**：优先用 `spark-ts` 跑 `manim-explainer/scripts/synth_spark_clone.py` 批量离线克隆（复用缓存，修改单幕仅增量合成新增句）。
 5. **门禁、封面与并行渲染**：
    - 跑 `manim-explainer/scripts/lint_scene.py scenes.py --spec spec.json`（0 FAIL / 0 WARN 放行）；
    - **平台分流封面（2026-12-16 实证纠偏）**：**B 站 / YouTube 16:9 横版**继续调用 `editorial-riso-cover`（`1920×1080`）；**小红书 `9:16` 竖版视频首图严禁用多栏密排参数 Riso 报纸卡或留上下灰边的横卡**（实测同日掉量 `3.3×`、掉赞 `14×`），必须单独生成 **`3:4` (`1080×1440`) 满幅单焦点巨物/第一人称实拍首图（主体占 `≥75%` + 全图 `≤10` 个超大粗字 + 0 参数表）**，时长严守双峰区间（爽感实测 Demo `15–55s` / 亲测泼冷水或稀缺资源拆解 `1m45s–2m45s`），并 `read_file` 目检；
@@ -105,7 +105,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
    - **正文各幕（S01–S05）**：前 `3.6–4.2s` 为全屏 16mm 复古胶片 H3 动态镜头（保持原口播音轨不断），随后无缝硬切回**无页眉、无固定分栏、零静态死帧**的 3Blue1Brown 连续物理/数学推演；
    - **中场与收尾**：两段主题间插入 `2.4s` 教材/三联画无声呼吸过场；尾幕用 `splice_h3_cinema.py grade` 统一叠轻 16mm 颗粒与暗角收束。
 2. **Spark 本地免费 H3 生成参数**：
-   - **本地地址**：通过环境变量 `COMFYUI_URL` 指定本地 ComfyUI 服务地址（如 `http://127.0.0.1:8188`）；
+   - **本地端口**：`spark-ts` 上 ComfyUI 本机地址为 `http://127.0.0.1:8199`（勿连 `8188` 反代端口）；
    - **模型与步数**：`minimax_h3_fl2va_pruned_int8_convrot.safetensors` + 4-step Turbo LoRA（`Euler` / `simple`，视频长度须满足 `17k + 5`，推荐 `107` 帧 @ 24fps ≈ `4.46s`）；
    - **首帧与 Prompt 铁律**：直接拿论文高清实物图、教材铜版画或微距图做 I2V 首帧，Prompt 只写慢推/微距光影/眼动/颗粒等纯镜头语言，**严禁让视频模型生成任何文字**。
 3. **混剪与字幕 4 条实测避坑（已固化进 `scripts/splice_h3_cinema.py`）**：
@@ -126,7 +126,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
 经《Thomas Reardon 无创肌电手环原理》3 分钟 10 幕竖屏精讲版（`1080×1920 @ 30fps`，`200.5s`）全流程实测验证：
 
 1. **竖屏 MiniMax H3 8-step Turbo 配方**：
-   - 复杂铜版手稿或黄铜/玻璃 3D 机构（易出几何畸变的画面），在本地 ComfyUI 上切到 8 步 LoRA（`minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`），原生竖屏 `width=480, height=832, length=124`（`24fps` ≈ `5.1s`，单段约 `140–230s`）；
+   - 复杂铜版手稿或黄铜/玻璃 3D 机构（易出几何畸变的画面），在 `spark-ts:8199` 上切到 8 步 LoRA（`minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`），原生竖屏 `width=480, height=832, length=124`（`24fps` ≈ `5.1s`，单段约 `140–230s`）；
    - 拉回本机后务必 `ffmpeg -an -c:v libx264 -pix_fmt yuv420p -crf 18` 剥离音轨再进 Remotion；单幕超过 5 秒时用多段 `<Sequence>` 循环接续，防播完 5 秒后画面定格。
 2. **教材白底插画 `multiply` 融纸严禁叠 `sepia()`**：
    - 在暖纸底（`#F6F1E4`）上用 `mixBlendMode: 'multiply'` 融合 Kandel 等纯白底原书插图时，**不要在 `<img>` 上叠加 `sepia(...)`**——`sepia` 会把纯白 `#FFFFFF` 染成微黄，导致画面露出淡色矩形贴片框；只保留 `contrast(1.06–1.10)` 即可完全隐去白底。
@@ -142,7 +142,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
 
 经《OpenEMG × OpenClaw Shenzhen Meetup》77 秒 16mm 导演分镜版 + `v2bio.org` 同步上线实测验证：
 
-1. **本地显存共存（ComfyUI ↔ Qwen3-TTS 切换）**：跑完 MiniMax H3 后直接起 `Qwen3-TTS-1.7B` 会因 ComfyUI 缓存 ~40 GB 权重触发 CUDA OOM。**严禁杀 ComfyUI**，先调 `curl -s -X POST "$COMFYUI_URL/free" -H 'Content-Type: application/json' -d '{"unload_models": true, "free_memory": true}'` 礼貌释放缓存即可无缝跑 TTS。
+1. **Spark 显存共存（ComfyUI ↔ Qwen3-TTS 切换）**：跑完 MiniMax H3 后直接起 `Qwen3-TTS-1.7B` 会因 ComfyUI 缓存 ~40 GB 权重触发 CUDA OOM。**严禁杀 ComfyUI**，先调 `curl -s -X POST http://127.0.0.1:8199/free -H 'Content-Type: application/json' -d '{"unload_models": true, "free_memory": true}'` 礼貌释放缓存即可无缝跑 TTS。
 2. **H3 禁喂带英文小字的教材原图 + 本地免费配乐**：原书小号标注（如 Kandel 图注）喂进 H3 会被揉成乱码（`Motor newon` / `Auslaic Nve`）；要动画化此类题材，必须先去净文字或改用纯文本无字 Prompt（结尾强写 `Strictly zero text, no letters, no words, no numbers, no labels`）。配乐可直接调同机 `ace_step_1.5_turbo_aio.safetensors`（8 步，~24 s 生成 75 s 暖毡钢琴/大提琴配乐），若成片略长于配乐用 `-stream_loop -1` + `atrim` + `afade` 平滑收尾。
 3. **1.5 s 快切短字幕与重录必重锁时间戳**：单条字幕控在 `6–12` 字、`1.2–2.2 s`（禁止 3–4 s 长句跨多镜死挂，也禁止把专词拆成无意义孤词）；**凡单句重录 TTS 后，必须重跑 Spark Whisper 核对 `asr_text`（防「镀金干电极」连读成「镀金杆」等吞音，必要时加顿号拆音节重录）并同步更新该句时间戳与外挂 `.srt`**。
 4. **`v2bio-plate-cover` 反色去底先裁黑边**：用 `cutout: "ivory"` 处理古籍扫描件（如 Wellcome Plate 18）前，必先裁掉外圈黑色扫描边，否则反色会变成刺眼的白色矩形框，违背「禁贴白底补丁」红线。
@@ -159,7 +159,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
    - 禁「没有具体的物」和「离题装饰动画」：每个镜头必须有一个紧扣当前解说词的具象主物在运动；绝不放无关的 AI 装饰视频。
    - 禁「有真实素材却硬用代码画」：有实拍、论文原图、硬件实物时满幅用真实素材，代码只负责标注、遮罩高亮与机理动效。
    - 禁蓝紫渐变 / 深紫星空 AI slop 底色，全片锁死一套复古暖宣纸 / 熏烟纸色板管到最后一帧。
-   - 含英文小字标注的教材插图严禁直喂图生视频：先抹去英文制无字底图 → 本地 MiniMax H3 生无字动画 → Remotion 顶层叠清晰中文字体（`Songti SC`）标注；自带大幅运镜的镜头用中文结构铭牌防固定引线指偏。
+   - 含英文小字标注的教材插图严禁直喂图生视频：先抹去英文制无字底图 → `spark-ts` MiniMax H3 生无字动画 → Remotion 顶层叠清晰中文字体（`Songti SC`）标注；自带大幅运镜的镜头用中文结构铭牌防固定引线指偏。
 2. **改完场景先看低分快览联系表（Contact Sheet），不盲目全渲**：
    - 每次修改场景动画后，优先用 Remotion 抽该场景起/中/末 3 帧或局部 8fps 拼成单张联系表检查遮挡、越界、闪烁与声画同步，确认零瑕疵后再全片/局部补渲。
 3. **成片交付前必跑 `film_gate.py` 量化门禁（红灯不交付）**：
@@ -172,9 +172,9 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
 
 ---
 
-## 10 · 音画母带、单遍 BT.709 与固定机位引线规范（1.6 实测沉淀）
+## 10 · Design Hub 音画母带、单遍 BT.709 与固定机位引线规范（1.6 实测沉淀）
 
-提炼自多支 25 镜级竖屏成片端到端工程验证：
+提炼自 imToken Design Hub 视频工程规范并在 25 镜《Meta 通用脑模型》竖屏成片端到端验证通过：
 
 1. **严禁对整轨混音跑动态 `loudnorm`（改走 `cinema_master.py` 静态增益 + 连续闪避 + 前瞻限幅）**：
    - 原因：口播 + 配乐属于高波峰因数混音，整轨套动态 `loudnorm` 会变成自动增益控制（AGC），把安静前奏配乐暴提、把首句重音字头瞬态压扁约 `5 dB`。
@@ -188,7 +188,7 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
    - 凡需叠指引线（callout leader line）或精确锚点的 AI 视频底片，Prompt 必须写死 `static camera, locked tripod, constant steady glow`（禁模型自由运镜和呼吸闪烁），推拉摇移全部留到代码层同步变换底片与锚点坐标，保持引线漂移 `≤ 3 px`。
    - 底片局部小瑕疵优先走最小代价修补阶梯：① 静止背景用 `paste_region` 柔边羽化贴片；② 微动纹理用 OpenCV ECC 仿射跟踪贴片；③ 主体结构崩坏才整镜重抽。精密硬表面（芯片/外壳/接口）交 Blender/CAD 渲染，有机介质与胶片光影交 MiniMax H3，按材质分工混剪。
 5. **TTS 前置发音词典、多音字防盲放与首尾 10ms 截断门禁（固化于 `manim-explainer/scripts/synth_spark_clone.py`）**：
-   - 送入 `Qwen3-TTS` 前统一过 `apply_pronunciation_lexicon` 确定性替喂（低频工程多音词统一替喂同声调严格单音字，如 `重(戴|算|录|跑|训|测|渲|排|绘|连|贴|切|刷|播)` → `崇\1`、`校(准|验|正|对)` → `较\1`、`粘(连|贴|住)` → `沾\1`、`露铜` → `路铜`，专有域名按读音拆分，画面字幕保持原字）；
+   - 送入 `Qwen3-TTS` 前统一过 `apply_pronunciation_lexicon` 确定性替喂（`v2bio.org` → `v two bio 点 org`、`imToken` → `MToken`，并硬拦截错字 `以太芳`；低频工程多音词统一替喂同声调严格单音字，如 `重(戴|算|录|跑|训|测|渲|排|绘|连|贴|切|刷|播)` → `崇\1`、`校(准|验|正|对)` → `较\1`、`粘(连|贴|住)` → `沾\1`、`露铜` → `路铜`，画面字幕保持原字）；
    - **严禁依赖 Whisper `asr_text` 校验中文多音字**（Whisper 对 `zhòng`/`chóng` 均输出汉字「重」，字符覆盖率盲放）；合成前自动跑 `audit_polyphones` 扫描未规整低频多音字并输出 `[POLYPHONE_WARN]`（正式片建议加 `--strict-polyphone` 零告警放行）；生成后自动跑 `check_wav_edges` 审计首 `10ms < -50 dB`、尾 `10ms < -40 dB` 写入 `batch_metrics.json`，拦截句尾吞字与首帧爆音。
 6. **Pillow 西文字体 `.notdef` 豆腐块硬门禁与跨字体基线混排（固化于 `scripts/cinema_master.py`）**：
    - 用 `Menlo.ttc` / `Courier` 等西文等宽字体直接绘制含中文的字符串会静默渲染为 `□□□` 豆腐块而不报错。所有叠字与卡片渲染一律走 `cinema_master.assert_no_tofu` 或 `draw_text_checked(..., fallback_font=...)`（基于 FreeType `.notdef` 位图指纹逐字拦截缺字，并按 `getmetrics()` 字形上沿自动对齐西文等宽与中文字体的基线）。
@@ -211,19 +211,38 @@ description: 制作「暖纸本学术纪录片风格（Editorial / Vox × 复古
    - **规则**：严禁从 16mm 胶片 H3 硬切进入空旷的 Manim 细线框幕、`#111417` 纯黑底荧光几何色块或带浅灰摄影棚矩形框的未抠底 3D 贴图；竖屏 `9:16` 一律走统一装裱管线（同源暗房柔焦胶片底 + 古铜细画框 + 顶导览栏 `y=148..292` + 无遮挡 16mm 主窗 + 中下独立宋体仪表卡 `y=1172..1328` + `cy=1468` 短字幕胶囊）。
 4. **合理的复古 =「1970s 16mm 柯达媒介拍当代真实物件」，严禁伪蒸汽朋克奇幻道具与时空错位**：
    - **情形**：给现代硬件、芯片排障、专利拆解或机器学习论文做复古风科教短片。
-   - **规则**：**复古的是「镜头媒介与暗房晒图质感」，被拍的「物理对象」必须 100% 符合工程与学科真实**——① 硬件/专利/论文曲线须先去净杂乱小字与灰白摄影棚底（含圆环闭合内圈孤岛），融进暗房亚麻工程羊皮纸后用本地 H3 拍出 1970s 16mm 钨丝灯侧光与金属微反光；② 实景隐喻只许用合乎电子/生物电逻辑的 1970s 科教实验室物件（戴腕带真手、琥珀 CRT 示波器、体视显微镜与烙铁、工程师木桌蓝图与游标卡尺）；③ **严禁**出现黄铜浑天仪夹水晶大脑等蒸汽朋克奇幻道具、剥皮红肉解剖手配报价/打鼓台词、或中世纪修道院空白古书配开源 Gerber 落版。
+   - **规则**：**复古的是「镜头媒介与暗房晒图质感」，被拍的「物理对象」必须 100% 符合工程与学科真实**——① 硬件/专利/论文曲线须先去净杂乱小字与灰白摄影棚底（含圆环闭合内圈孤岛），融进暗房亚麻工程羊皮纸后用 `spark-ts:8199` H3 拍出 1970s 16mm 钨丝灯侧光与金属微反光；② 实景隐喻只许用合乎电子/生物电逻辑的 1970s 科教实验室物件（戴腕带真手、琥珀 CRT 示波器、体视显微镜与烙铁、工程师木桌蓝图与游标卡尺）；③ **严禁**出现黄铜浑天仪夹水晶大脑等蒸汽朋克奇幻道具、剥皮红肉解剖手配报价/打鼓台词、或中世纪修道院空白古书配开源 Gerber 落版。
    - **证据**：2026-12-17 OpenEMG 6 期竖屏初版混拼了脑模型浑天仪水晶脑、剥皮解剖手、中世纪空白古书及黑底荧光 OpenCV 柱条，被 Mako 指出「要复古，但要合理的复古，现在的明显不合理」；全面重制为 12 张去底无字羊皮纸真图 I2V + 4 支 1970s 电子声学实验室 T2V 并统一走暗房古铜画框竖屏管线后，86 镜画风与工程逻辑完全自洽。置信：高。
-
 
 ---
 
-## 12 · Code-as-Video 范式与自建混合媒材素材库（v1.7.0 融合 Code2Video + CodeVideoModel）
+## 12 · Code-as-Video 范式与自建混合媒材素材库（1.7.0 融合 Code2Video + CodeVideoModel + HarvardX MCB80x）
 
-吸收 **NUS Show Lab `Code2Video`（ICML 2026）** 与 **`CodeVideoModel`（Three.js 代码代理 + Reference Image → MiniMax-H3）** 的核心思想，将「代码做视频」升级为三层可执行架构：
+吸收 **NUS Show Lab `Code2Video`（ICML 2026）**、**`CodeVideoModel`（Three.js + Reference Image → MiniMax-H3）** 与 **HarvardX `MCB80.1x`** 课程动画逆向经验，升级「代码做视频」的工程骨架：
 
-1. **三智能体可执行代码闭环（`Planner → Coder → Critic`）**：公式推演、物理机制与数据图表全部交由可执行代码（Manim / HTML Canvas / SVG / Three.js）渲染，再由视觉 Critic 按 **Structure / Style / Quality** 三维度抽帧质检并自动修代码重渲。
-2. **代码几何代理 + 参考图定妆 → `MiniMax-H3` 视觉升维**：先用 Three.js / HTML Canvas / Blender 生成 100% 精确控几何与运镜的代理视频 `code_video.mp4`，抽首帧经生图模型（Codex `image_gen` / Nano Banana）锁定零文字风格定妆图 `reference.png`，最后喂入本地 `MiniMax-H3`（I2V 或 `ref2va`）升维成电影质感底片。
-3. **四层零版权自有混合媒材素材库与人体防恐怖谷硬门禁**：
-   - 微观/抽象对象（细胞膜、离子通道、钠钾泵、RC 电路）用「桌面水彩剪纸定格」；
-   - **人体部位强制去写实化（严禁红肉剥皮解剖手）**：凡涉及手臂/手掌/头部，只许走「极简墨线轮廓」「低饱和扁平几何剪影」或「完整正常皮肤实拍」，送模型前用代码黑名单硬拦截 `anatomical forearm|muscle fibers|exposed muscle|translucent skin|peeled skin|flesh|tendon|blood`；
-   - 配合「黑白高反差钢笔漫画」「扁平手绘水粉动效」「白底交互仿真 + 公共领域 16mm 科普老片」，每 `3–5s` 推进视觉状态，彻底告别单一画风与 PPT 感。
+1. **三智能体可执行代码闭环（借鉴 `Code2Video`）**：
+   - 凡涉及公式推演、物理机制、算法流程或数据图表，一律走 **Planner（教学分镜与空间布局）→ Coder（写可执行 Manim / HTML Canvas / SVG / Three.js 代码逐帧渲染）→ Critic（视觉抽帧三维度质检：Structure 遮挡越界 / Style 画风一致 / Quality 清晰度，自动改代码重渲）**，彻底消除纯扩散视频写错公式、乱改坐标轴的问题。
+2. **代码几何代理 + 参考图定妆 → `MiniMax-H3` 物理升维（借鉴 `CodeVideoModel`）**：
+   - 需要复杂 3D 运镜或精确空间轨迹（如手腕穿戴轨迹、神经元三维穿梭、机械装配）时，不再直接拿纯文字去抽视频卡：
+     - **Stage 1（代码控结构）**：先用 Three.js / HTML Canvas / Blender 写出可编辑、可调参数的代码场景，导出低成本几何代理视频 `code_video.mp4`（100% 锁死空间位置、相机轨迹与节奏）；
+     - **Stage 2（生图定材质）**：抽取首帧喂给 Codex `image_gen`（`codex exec -i`）或 Nano Banana，生成高审美、零文字的 `reference.png` 锁死画风与光影；
+     - **Stage 3（本地 H3 升维）**：将 `reference.png`（或 `code_video.mp4 + reference.png` 走 `MiniMax-H3-ref2va`）送进本地 Spark `MiniMax-H3` 拍活出电影级材质与动态，文字与标注仍交代码层叠放。
+3. **四层零版权「自有混合媒材素材库」建设规范（借鉴 `HarvardX MCB80.1x`）与人体防恐怖谷硬门禁**：
+   - 不再局限于单一画风，按讲解内容从本地素材库按需混剪四类高辨识度原语，每 `3–5s` 推进一次视觉状态：
+     1. **微观物体用桌面水彩剪纸定格**（暖白桌面 `#F3EFE7` + 纸片投影 + 紫/蓝功能编码）：**仅限细胞膜、离子通道、钠钾泵、RC 电路等微观/抽象结构**；
+     2. **人体部位强制去写实化（严禁红肉剥皮解剖恐怖谷）**：凡画面含手臂、手掌、头部或躯干，**严禁把写实水彩肌肉或半透明剥皮套在人体上**；一律只许走「极简黑白/墨线轮廓手（学 HarvardX 00:54）」「低饱和扁平几何剪影」或「完整正常皮肤实拍」三选一。送生图/视频模型前必须通过代码级黑名单拦截 `anatomical forearm|muscle fibers|exposed muscle|translucent skin|peeled skin|flesh|tendon|blood`，命中直接阻断；
+     3. **黑白高反差钢笔漫画**（深黑底 `#08090B` + 纯白木刻线稿）：讲神经元跳跃传导与突触脉冲；
+     4. **扁平手绘水粉抽象动效**（深藏青 `#112445` vs 雾霾蓝 `#3D5F91` + 珊瑚门控）+ **白底 Guided Interactivity 交互仿真 + 公共领域 16mm 科普老片**。
+
+---
+
+## 13 · 双机 GPU 并发加速（Windows RTX 5070 Ti + DGX Spark GB10）
+
+实测同款 MiniMax H3 4-step Turbo（`1024×576×124f`）两台主机已打通统一动态抢单队列 `scripts/multi_node_h3.py`：
+- **`win`（`thursday-win` WSL2 · RTX 5070 Ti 16 GB GDDR7 + `comfyui-fp4`）**：实测冷启动 `135.4s`、热态 `134.5–134.6s`（方差 `<1s`，独立 systemd 单元 `comfyui-8199.service` 自动按需拉起，不碰 `8188`）。**1–3 条少量镜头直接 `--workers win` 最快**；同时配音（`Qwen3-TTS`）与 `faster-whisper` 也优先跑在 `thursday-win`。
+- **`spark`（`spark-ts` · NVIDIA GB10 121 GB 统一内存）**：热态 `164–270s/条`（`/free` 卸载后冷启动重载 `40 GB` 模型约 `447s`），连续跑批时建议不中途卸载。
+- **双机并发抢单（`--workers win,spark`）**：`4` 条以上大批量底片通过共享队列动态抢单（快机多吃、慢机吃余量，实测双机并行已跑通），跑完自动清理远端临时输出（保护 Spark 磁盘）并双向 `POST /free` 释放显存：
+  ```bash
+  python3 scripts/multi_node_h3.py --check
+  python3 scripts/multi_node_h3.py --manifest jobs.json --workers win,spark
+  ```

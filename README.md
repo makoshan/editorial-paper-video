@@ -23,6 +23,7 @@
 - `scripts/fetch_ref_clip.py` — 自动拉取参考片前 12 秒并生成 4×3 拉片联系表
 - `scripts/prep_paper_assets.py` — 白底论文/教材线稿乘法融纸与底色校准
 - `scripts/splice_h3_cinema.py` — 16mm 本地 H3 胶片 × 代码动效混剪与透明字幕叠加
+- `scripts/multi_node_h3.py` — 双机 GPU 动态抢单并发调度器（Windows RTX 5070 Ti + DGX Spark GB10 同时跑 MiniMax H3 4-step Turbo，内置 GPU 礼让预检、防血肉/防人物硬门禁与远端临时产物自动清理）
 - `scripts/cinema_master.py` — `-14 LUFS` 静态闪避母带 + 单遍紧裁 `BT.709` 锁色 + 切点对齐 + `.notdef` 防豆腐块（内置 `--self-test`）
 - `scripts/film_gate.py` — 运动帧占比 / 空屏 / AI slop 蓝紫占比自动化量化门禁
 - `scripts/make_cover_editorial_riso.py` — 暖纸出版 × 孔版像素（Editorial Riso）16:9 / 4:3 双封面生成器
