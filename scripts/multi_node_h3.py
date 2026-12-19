@@ -213,8 +213,8 @@ while True:
         sub = arr[0].get('subfolder', 'video')
         rel = f'{{sub}}/{{fn}}' if sub else fn
         break
-    if time.time() - t0 > 660:
-        sys.exit('TIMEOUT_660S')
+    if time.time() - t0 > 1200:
+        sys.exit('TIMEOUT_1200S')
 
 dur = time.time() - t0
 out_file = comfy / 'output' / rel
@@ -230,7 +230,7 @@ print('END_MP4_B64')
 PY
 """
     t_start = time.time()
-    res = run_remote_bash(node_key, remote_script, timeout=720)
+    res = run_remote_bash(node_key, remote_script, timeout=1260)
     if res.returncode != 0:
         raise RuntimeError(f"[{node_key}] failed on {slug}:\n{res.stderr or res.stdout}")
 
